@@ -1,5 +1,6 @@
 #include "../src/qnx_kinematics.hpp"
 
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
 
