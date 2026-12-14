@@ -3,74 +3,83 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QNXKinematics — Surgical &amp; Cobot Singularity + SDF Safety Studio</title>
+  <title>QNXKinematics — Aerospace Titanium Robotics &amp; Surgical Safety Cockpit</title>
   <style>
     :root {
-      --bg:#06090F; --panel:#0B101B; --panel-2:#101726;
-      --border:rgba(203,213,225,0.14); --border-hi:rgba(255,255,255,0.28);
+      --bg:#05070B; --panel:#0B101B; --panel2:#111827;
+      --border:rgba(226,232,240,0.13); --hi:rgba(255,255,255,0.28);
       --text:#F8FAFC; --slate:#94A3B8; --dim:#64748B;
-      --emerald:#10B981; --crimson:#EF4444; --amber:#F59E0B;
+      --ok:#10B981; --bad:#EF4444; --warn:#F59E0B;
       --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
     * { box-sizing:border-box; margin:0; padding:0; }
     body {
-      background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(148,163,184,0.09), transparent 60%), var(--bg);
-      color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; min-height: 100vh;
+      background:radial-gradient(ellipse 80% 50% at 50% 0%, rgba(226,232,240,0.09), transparent 60%), var(--bg);
+      color:var(--text); font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; min-height:100vh;
     }
     .top-nav {
       display:flex; align-items:center; justify-content:space-between;
-      padding:14px 28px; border-bottom:1px solid var(--border); background:rgba(6,9,15,0.88);
+      padding:14px 28px; border-bottom:1px solid var(--border); background:rgba(5,7,11,0.92); backdrop-filter:blur(10px);
     }
-    .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:17px; }
-    .badge { font-family:var(--mono); font-size:11px; padding:3px 10px; border-radius:999px; border:1px solid var(--border-hi); background:rgba(255,255,255,0.06); }
-    .tab-nav { display:flex; flex-wrap:wrap; gap:8px; padding:14px 28px; border-bottom:1px solid var(--border); background:#080C14; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:900; font-size:17px; letter-spacing:0.03em; }
+    .pill { font-family:var(--mono); font-size:11px; padding:4px 12px; border-radius:999px; border:1px solid var(--hi); background:rgba(255,255,255,0.06); }
+    .pill.ok { border-color:rgba(16,185,129,0.5); color:#6EE7B7; background:rgba(16,185,129,0.10); }
+    .tab-nav { display:flex; flex-wrap:wrap; gap:8px; padding:12px 28px; border-bottom:1px solid var(--border); background:#080C14; }
     .tab-btn {
       padding:9px 16px; border-radius:8px; border:1px solid var(--border); background:var(--panel);
-      color:var(--slate); font-size:13px; font-weight:600; cursor:pointer;
+      color:var(--slate); font-size:13px; font-weight:700; cursor:pointer;
     }
-    .tab-btn.active { background:linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03)); border-color:var(--border-hi); color:var(--text); }
-    .wrap { max-width:1220px; margin:0 auto; padding:24px 28px 48px; }
+    .tab-btn.active { background:linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03)); border-color:var(--hi); color:#fff; }
+    .wrap { max-width:1220px; margin:0 auto; padding:22px 28px 48px; }
     .tab-panel { display:none; }
-    .tab-panel.active { display:block; }
+    .tab-panel.active { display:block; animation:fadeIn 0.25s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(4px);} to{opacity:1;transform:translateY(0);} }
     .grid-2 { display:grid; grid-template-columns:1.1fr 1fr; gap:18px; margin-bottom:18px; }
     .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:18px; }
     @media (max-width:900px) { .grid-2,.grid-3 { grid-template-columns:1fr; } }
     .card {
-      background:linear-gradient(170deg, var(--panel-2), var(--panel));
-      border:1px solid var(--border); border-radius:14px; padding:20px;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,0.06);
+      background:linear-gradient(165deg, var(--panel2), var(--panel));
+      border:1px solid var(--border); border-radius:16px; padding:22px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.07), 0 12px 30px rgba(0,0,0,0.35);
     }
     .kicker { font-family:var(--mono); font-size:11px; letter-spacing:0.14em; color:var(--dim); text-transform:uppercase; margin-bottom:6px; }
-    h1, h2 { font-weight:800; letter-spacing:-0.02em; margin-bottom:8px; }
+    h1, h2 { font-weight:800; letter-spacing:-0.02em; margin-bottom:6px; }
     p.sub { color:var(--slate); font-size:13.5px; line-height:1.5; margin-bottom:14px; }
-    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-    .chip { padding:8px 14px; border-radius:8px; border:1px solid var(--border); background:#080C14; color:var(--text); font-size:12px; font-weight:600; cursor:pointer; }
-    .chip:hover { border-color:var(--border-hi); }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .chip { padding:9px 15px; border-radius:9px; border:1px solid var(--border); background:#070B12; color:#fff; font-size:12.5px; font-weight:700; cursor:pointer; }
+    .chip:hover { border-color:var(--hi); background:#0F172A; }
     .chip.danger { border-color:rgba(239,68,68,0.45); color:#FCA5A5; }
-    canvas { width:100%; height:300px; background:#05070C; border:1px solid var(--border); border-radius:10px; display:block; }
-    .stat { font-family:var(--mono); font-size:24px; font-weight:800; margin-top:4px; }
-    .ok { color:var(--emerald); }
-    .bad { color:var(--crimson); }
-    .warn { color:var(--amber); }
-    .log-box { background:#05070C; border:1px solid var(--border); border-radius:10px; padding:14px; font-family:var(--mono); font-size:12px; line-height:1.7; color:#CBD5E1; }
+    .chip.warn { border-color:rgba(245,158,11,0.45); color:#FCD34D; }
+    .chip.good { border-color:rgba(16,185,129,0.45); color:#6EE7B7; }
+    canvas { width:100%; height:310px; background:#05070B; border:1px solid var(--border); border-radius:12px; display:block; }
+    .stat { font-family:var(--mono); font-size:26px; font-weight:900; margin-top:4px; }
+    .c-ok { color:var(--ok); }
+    .c-bad { color:var(--bad); }
+    .c-warn { color:var(--warn); }
     .slider-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-family:var(--mono); font-size:12px; color:var(--slate); }
     .slider-row input { flex:1; }
+    .meter-track { height:12px; background:#05070B; border:1px solid var(--border); border-radius:999px; overflow:hidden; margin:8px 0 12px; }
+    .meter-fill { height:100%; border-radius:999px; transition:width 0.35s ease, background 0.25s; }
+    .status-banner { padding:14px 16px; border-radius:12px; background:#05070B; border:1px solid var(--border); font-family:var(--mono); font-size:12.5px; line-height:1.65; }
+    .tag-pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:800; }
+    .tag-ok { background:rgba(16,185,129,0.16); color:#6EE7B7; border:1px solid rgba(16,185,129,0.35); }
+    .tag-bad { background:rgba(239,68,68,0.16); color:#FCA5A5; border:1px solid rgba(239,68,68,0.35); }
   </style>
 </head>
 <body>
   <header class="top-nav">
     <div class="brand">
       <span>QNXKINEMATICS</span>
-      <span class="badge">ROBOTICS &amp; MEDICAL · QNX 8.0 SERVO KERNEL</span>
+      <span class="pill">QNX 8.0 SURGICAL &amp; COBOT GUARD</span>
     </div>
-    <div style="font-family:var(--mono); font-size:12px; color:var(--slate);">DLS INVERSE KINEMATICS · YOSHIKAWA w · SDF BARRIER</div>
+    <div class="pill ok">1 kHz SERVO SAFETY · 8/8 CI PASSING</div>
   </header>
 
   <nav class="tab-nav">
-    <button class="tab-btn active" onclick="openTab('tab-arm', this)">1. 3-DOF Surgical Arm Simulator</button>
-    <button class="tab-btn" onclick="openTab('tab-jac', this)">2. Jacobian Singularity &amp; DLS Lab</button>
-    <button class="tab-btn" onclick="openTab('tab-sdf', this)">3. SDF Organ Keep-Out Barrier</button>
-    <button class="tab-btn" onclick="openTab('tab-servo', this)">4. ClockCycles() Servo Watchdog</button>
+    <button class="tab-btn active" onclick="openTab('tab-arm', this)">1. Live Surgical Robot Arm</button>
+    <button class="tab-btn" onclick="openTab('tab-jac', this)">2. Joint Whip &amp; Singularity Damper</button>
+    <button class="tab-btn" onclick="openTab('tab-sdf', this)">3. Virtual Tissue Safety Shield</button>
+    <button class="tab-btn" onclick="openTab('tab-servo', this)">4. 5 ms Hardware Watchdog</button>
   </nav>
 
   <main class="wrap">
@@ -78,23 +87,25 @@
     <section id="tab-arm" class="tab-panel active">
       <div class="grid-2">
         <div class="card">
-          <div class="kicker">Live 3-DOF Planar Manipulator (L1=0.45m, L2=0.38m, L3=0.22m)</div>
-          <h1>Real-Time Arm &amp; Keep-Out Workspace</h1>
-          <canvas id="armCanvas" width="540" height="300"></canvas>
+          <div class="kicker">3-Joint Planar Manipulator vs. Red Vital Organ Zone</div>
+          <h1>Real-Time Robot Workspace</h1>
+          <canvas id="armCanvas" width="540" height="310"></canvas>
         </div>
         <div class="card">
-          <div class="kicker">Joint Control &amp; Scenario Presets</div>
-          <h2>Interactive Joint Envelope</h2>
-          <p class="sub">Adjust joints or inject surgical edge cases matching <code>src/qnx_kinematics.cpp</code>.</p>
+          <div class="kicker">One-Click Surgical Hazard Scenarios</div>
+          <h2>Test Robot Safety Live</h2>
+          <p class="sub">Switch between healthy motion, full straight-arm lockup, and tissue boundary breach to see QNXKinematics react instantly.</p>
           <div class="btn-row">
-            <button class="chip" onclick="setArmPreset('safe')">Safe Corridor</button>
-            <button class="chip warn" onclick="setArmPreset('singular')">Singularity Lock (q=[0,0,0])</button>
-            <button class="chip danger" onclick="setArmPreset('breach')">Organ SDF Breach</button>
+            <button class="chip good" onclick="setArmPreset('safe')">Safe Surgery Path</button>
+            <button class="chip warn" onclick="setArmPreset('singular')">Singularity Lockup</button>
+            <button class="chip danger" onclick="setArmPreset('breach')">Organ Boundary Breach</button>
           </div>
-          <div class="slider-row"><span>q1</span><input id="q1" type="range" min="-1.2" max="1.8" step="0.05" value="0.35" oninput="updateArm()"><span id="q1v">0.35</span></div>
-          <div class="slider-row"><span>q2</span><input id="q2" type="range" min="-1.5" max="1.5" step="0.05" value="0.80" oninput="updateArm()"><span id="q2v">0.80</span></div>
-          <div class="slider-row"><span>q3</span><input id="q3" type="range" min="-1.5" max="1.5" step="0.05" value="-0.40" oninput="updateArm()"><span id="q3v">-0.40</span></div>
-          <div id="armStatus" class="log-box">Ready</div>
+          <div class="slider-row"><span>Shoulder q1</span><input id="q1" type="range" min="-1.2" max="1.8" step="0.05" value="0.35" oninput="updateArm()"><span id="q1v">0.35</span></div>
+          <div class="slider-row"><span>Elbow q2</span><input id="q2" type="range" min="-1.5" max="1.5" step="0.05" value="0.80" oninput="updateArm()"><span id="q2v">0.80</span></div>
+          <div class="slider-row"><span>Wrist q3</span><input id="q3" type="range" min="-1.5" max="1.5" step="0.05" value="-0.40" oninput="updateArm()"><span id="q3v">-0.40</span></div>
+          <div class="kicker" style="margin-top:8px;">Clearance to Vital Organ Boundary</div>
+          <div class="meter-track"><div id="organBar" class="meter-fill" style="width:75%; background:var(--ok);"></div></div>
+          <div id="armStatus" class="status-banner">Ready</div>
         </div>
       </div>
     </section>
@@ -102,31 +113,42 @@
     <!-- TAB 2 -->
     <section id="tab-jac" class="tab-panel">
       <div class="grid-3">
-        <div class="card"><div class="kicker">Yoshikawa Manipulability w</div><div id="kpiW" class="stat ok">0.1358</div></div>
-        <div class="card"><div class="kicker">Condition Number kappa(J)</div><div id="kpiKappa" class="stat ok">10.30</div></div>
-        <div class="card"><div class="kicker">DLS Damping lambda</div><div id="kpiLam" class="stat ok">0.0001</div></div>
+        <div class="card"><div class="kicker">Arm Maneuverability Score</div><div id="kpiW" class="stat c-ok">0.1358</div><div style="font-size:12px; color:var(--slate); margin-top:6px;">Higher = smooth control (Below 0.06 = Singularity!)</div></div>
+        <div class="card"><div class="kicker">Stiffness Risk Ratio</div><div id="kpiKappa" class="stat c-ok">10.30</div><div style="font-size:12px; color:var(--slate); margin-top:6px;">Explodes to INF when naive math fails</div></div>
+        <div class="card"><div class="kicker">QNX Safety Damper Engaged</div><div id="kpiLam" class="stat c-ok">0.0001</div><div style="font-size:12px; color:var(--slate); margin-top:6px;">Automatically rises smoothly near singularities</div></div>
       </div>
       <div class="card">
-        <div class="kicker">Damped Least-Squares: q_dot = J^T (J*J^T + lambda^2 I)^(-1) * v_des</div>
-        <h2>Preventing Infinite Joint Velocity Near Singularities</h2>
-        <p class="sub">Standard Jacobian pseudoinverses divide by zero near straight-arm extension (q = [0,0,0]). QNXKinematics engages adaptive Levenberg-Marquardt damping smoothly when w &lt; 0.06.</p>
+        <div class="kicker">Naive Controller vs. QNXKinematics Safety Damper</div>
+        <h2>Preventing Dangerous Joint Whipping Near Straight-Arm Lockup</h2>
+        <p class="sub">When a robot reaches straight out, normal controllers divide by zero and whip joints violently. Click below to compare motor speed spikes.</p>
         <div class="btn-row">
-          <button class="chip" onclick="setArmPreset('safe'); openTab('tab-arm', document.querySelectorAll('.tab-btn')[0])">View Healthy Pose</button>
-          <button class="chip" onclick="setArmPreset('singular'); openTab('tab-arm', document.querySelectorAll('.tab-btn')[0])">Test Singularity Damper</button>
+          <button class="chip good" onclick="simDamper(false)">Compare at Healthy Articulated Pose</button>
+          <button class="chip warn" onclick="simDamper(true)">Compare at Straight-Arm Singularity</button>
         </div>
+        <div class="kicker" style="margin-top:10px;">Standard Naive Controller Joint Speed (Danger Spike!)</div>
+        <div class="meter-track"><div id="naiveSpike" class="meter-fill" style="width:18%; background:var(--ok);"></div></div>
+        <div class="kicker">QNXKinematics Damped Least-Squares Speed (Safe &amp; Bounded)</div>
+        <div class="meter-track"><div id="dlsSafe" class="meter-fill" style="width:18%; background:var(--ok);"></div></div>
+        <div id="damperNote" class="status-banner">At healthy angles, both controllers track smoothly with ~0.18 rad/s motor speed.</div>
       </div>
     </section>
 
     <!-- TAB 3 -->
     <section id="tab-sdf" class="tab-panel">
-      <div class="card">
-        <div class="kicker">Control Barrier Function: d_dot + alpha * d(p) &gt;= 0</div>
-        <h2>Surgical Tissue &amp; Cobot Keep-Out Virtual Fixture</h2>
-        <p class="sub">Even before touching the keep-out sphere boundary (`d = 0.03m`), fast inward velocity (`vy = -0.35 m/s`) forces `d_dot + 6*d = -0.17 &lt; 0`, tripping fail-closed `ChannelDestroy(chid)` + zero-velocity hold before collision.</p>
-        <div class="log-box">
-          Keep-Out Exclusion Center: (0.60 m, 0.40 m), Radius: 0.15 m<br/>
-          Approach Vector Test: p=(0.60, 0.58) -> d=+0.030m, vy=-0.35m/s -> CBF=-0.17 &lt; 0 -> [E-STOP TRIGGERED]<br/>
-          Channel Action: ChannelDestroy(chid) + MsgError(EBADF) + q_dot = [0, 0, 0]
+      <div class="grid-2">
+        <div class="card">
+          <div class="kicker">Pre-Contact Forcefield Simulation</div>
+          <h2>Stops *Before* Touching Delicate Tissue</h2>
+          <p class="sub">Our Control Barrier watches both **distance** AND **approach speed**. Moving fast toward the organ (`-0.35 m/s`) triggers E-Stop while still `3 cm` safely outside!</p>
+          <div class="btn-row">
+            <button class="chip good" onclick="drawSdfDemo('hover')">1. Gentle Hover (3 cm away) &rarr; Allowed</button>
+            <button class="chip danger" onclick="drawSdfDemo('fast')">2. Fast Approach (3 cm away) &rarr; Blocked Early!</button>
+          </div>
+          <div id="sdfMsg" class="status-banner">Select a scenario to inspect the pre-contact virtual forcefield.</div>
+        </div>
+        <div class="card">
+          <div class="kicker">Forcefield Radar View</div>
+          <canvas id="sdfCanvas" width="480" height="260"></canvas>
         </div>
       </div>
     </section>
@@ -135,24 +157,23 @@
     <section id="tab-servo" class="tab-panel">
       <div class="grid-2">
         <div class="card">
-          <div class="kicker">Hard Real-Time QNX 8.0 Watchdog (5 ms Deadline)</div>
-          <h2>ClockCycles() Servo Jitter Guard</h2>
-          <div class="log-box">
-            #ifdef __QNXNTO__<br/>
-            mlockall(MCL_CURRENT | MCL_FUTURE);<br/>
-            sched_setscheduler(0, SCHED_FIFO, &amp;sp); // prio=50<br/>
-            dt_ns = (ClockCycles() - prev) * 1e9 / cycles_per_sec;<br/>
-            if (dt_ns &gt; 5000000ULL) ChannelDestroy(chid); // Safe E-Stop<br/>
-            #endif
+          <div class="kicker">Strict 5.0 ms Cycle Timer (`ClockCycles()`)</div>
+          <h2>QNX 8.0 Hardware Servo Watchdog</h2>
+          <p class="sub">If any control packet arrives late (&gt; 5.0 ms), QNXKinematics locks all joint speeds to zero and destroys the channel fail-closed.</p>
+          <div class="btn-row">
+            <button class="chip good" onclick="simWatchdog(1.0)">Simulate Normal 1.0 ms Cycle</button>
+            <button class="chip danger" onclick="simWatchdog(8.0)">Simulate Delayed 8.0 ms Frame</button>
           </div>
+          <div class="meter-track"><div id="wdBar" class="meter-fill" style="width:20%; background:var(--ok);"></div></div>
+          <div id="wdStatus" class="status-banner"><span class="tag-pill tag-ok">ARMED</span> Cycle dt = 1.00 ms (&lt;= 5.00 ms deadline). Motors tracking normally.</div>
         </div>
         <div class="card">
-          <div class="kicker">Dual-Target C++17 Build</div>
-          <h2>Compile &amp; Verify (8/8 Tests Passing)</h2>
-          <div class="log-box">
-            make test   # g++ -std=c++17 -O3 -Wall -Wextra -Werror (8/8 Pass)<br/>
-            make host &amp;&amp; ./build/qnx_kinematics --json<br/>
-            make qnx    # qcc -Vgcc_ntox86_64 -std=c++17 -O3 -D__QNXNTO__
+          <div class="kicker">QNX Neutrino 8.0 Real-Time Hardening</div>
+          <h2>Zero-Jitter OS Protections</h2>
+          <div style="display:flex; flex-direction:column; gap:10px; font-family:var(--mono); font-size:12.5px; margin-top:10px;">
+            <div style="padding:12px; border-radius:10px; background:#05070B; border:1px solid var(--border);"><span class="tag-pill tag-ok">LOCKED</span> <strong>mlockall(MCL_CURRENT | MCL_FUTURE)</strong> (Zero RAM swap)</div>
+            <div style="padding:12px; border-radius:10px; background:#05070B; border:1px solid var(--border);"><span class="tag-pill tag-ok">PINNED</span> <strong>SCHED_FIFO Priority 50</strong> (Real-Time Preemption)</div>
+            <div style="padding:12px; border-radius:10px; background:#05070B; border:1px solid var(--border);"><span class="tag-pill tag-ok">PASS</span> <strong>8/8 C++17 CI Tests</strong> (`make test` &amp; `make qnx`)</div>
           </div>
         </div>
       </div>
@@ -165,6 +186,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
+      if (id === 'tab-sdf') drawSdfDemo('hover');
     }
 
     function setArmPreset(m) {
@@ -189,65 +211,94 @@
       const p2 = [p1[0] + L[1]*Math.cos(q1+q2), p1[1] + L[1]*Math.sin(q1+q2)];
       const p3 = [p2[0] + L[2]*Math.cos(q1+q2+q3), p2[1] + L[2]*Math.sin(q1+q2+q3)];
 
-      // Analytical Jacobian
       const j00 = -(L[0]*Math.sin(q1)+L[1]*Math.sin(q1+q2)+L[2]*Math.sin(q1+q2+q3));
       const j01 = -(L[1]*Math.sin(q1+q2)+L[2]*Math.sin(q1+q2+q3));
       const j02 = -(L[2]*Math.sin(q1+q2+q3));
       const j10 = (L[0]*Math.cos(q1)+L[1]*Math.cos(q1+q2)+L[2]*Math.cos(q1+q2+q3));
       const j11 = (L[1]*Math.cos(q1+q2)+L[2]*Math.cos(q1+q2+q3));
       const j12 = (L[2]*Math.cos(q1+q2+q3));
-      const a = j00*j00 + j01*j01 + j02*j02;
-      const b = j00*j10 + j01*j11 + j02*j12;
-      const d = j10*j10 + j11*j11 + j12*j12;
-      const tr = a + d, det = Math.max(0, a*d - b*b);
-      const disc = Math.sqrt(Math.max(0, (a-d)*(a-d) + 4*b*b));
-      const w = Math.sqrt(det);
-      const sMax = Math.sqrt(0.5*(tr+disc)), sMin = Math.sqrt(Math.max(0, 0.5*(tr-disc)));
-      const kappa = sMin > 1e-6 ? sMax/sMin : 9999;
-      const nearSing = w < 0.06;
-      const lam = nearSing ? 0.18 * Math.sqrt(Math.max(0, 1 - (w/0.06)*(w/0.06))) : 0.0001;
+      const a = j00*j00+j01*j01+j02*j02, b = j00*j10+j01*j11+j02*j12, d = j10*j10+j11*j11+j12*j12;
+      const tr = a+d, det = Math.max(0, a*d-b*b), disc = Math.sqrt(Math.max(0, (a-d)*(a-d)+4*b*b));
+      const w = Math.sqrt(det), sMax = Math.sqrt(0.5*(tr+disc)), sMin = Math.sqrt(Math.max(0,0.5*(tr-disc)));
+      const kappa = sMin > 1e-6 ? sMax/sMin : 9999, nearSing = w < 0.06;
+      const lam = nearSing ? 0.18 * Math.sqrt(Math.max(0, 1-(w/0.06)*(w/0.06))) : 0.0001;
 
-      // SDF organ zone at (0.60, 0.40) radius 0.15
       const zx = 0.60, zy = 0.40, zr = 0.15;
       const sdf = Math.hypot(p3[0]-zx, p3[1]-zy) - zr;
       const breach = sdf <= 0;
 
       document.getElementById('kpiW').innerText = w.toFixed(4);
-      document.getElementById('kpiKappa').innerText = kappa > 999 ? 'INF' : kappa.toFixed(2);
+      document.getElementById('kpiW').className = 'stat ' + (nearSing ? 'c-warn' : 'c-ok');
+      document.getElementById('kpiKappa').innerText = kappa > 999 ? 'INF (DAMPED)' : kappa.toFixed(2);
       document.getElementById('kpiLam').innerText = lam.toFixed(4);
-      document.getElementById('armStatus').innerHTML =
-        `Tip Pose: (${p3[0].toFixed(3)} m, ${p3[1].toFixed(3)} m) | Manipulability w=${w.toFixed(4)}<br/>` +
-        `Organ SDF: <span class="${breach ? 'bad' : 'ok'}">${sdf.toFixed(3)} m (${breach ? 'E-STOP ChannelDestroy' : 'SAFE CORRIDOR'})</span> | DLS lambda=${lam.toFixed(4)}`;
 
-      // Draw on canvas
+      const ob = document.getElementById('organBar');
+      const clearancePct = Math.max(4, Math.min(100, (sdf / 0.35) * 100));
+      ob.style.width = clearancePct + '%';
+      ob.style.background = breach ? 'var(--bad)' : (sdf < 0.08 ? 'var(--warn)' : 'var(--ok)');
+
+      document.getElementById('armStatus').innerHTML = breach
+        ? `<span class="tag-pill tag-bad">E-STOP ENGAGED</span> Tool entered Keep-Out Zone (distance = ${sdf.toFixed(3)} m). Motors frozen via ChannelDestroy(chid).`
+        : nearSing
+        ? `<span class="tag-pill" style="background:rgba(245,158,11,0.18);color:#FCD34D;border:1px solid rgba(245,158,11,0.4);">DAMPER ACTIVE</span> Arm fully extended near singularity (w=${w.toFixed(4)}). Damping locked joint speeds safely.`
+        : `<span class="tag-pill tag-ok">SAFE SURGICAL MOTION</span> Tool tip at (${p3[0].toFixed(2)}m, ${p3[1].toFixed(2)}m) | Organ clearance +${(sdf*100).toFixed(1)} cm.`;
+
       const cv = document.getElementById('armCanvas'), cx = cv.getContext('2d');
-      cx.clearRect(0, 0, cv.width, cv.height);
-      const ox = 90, oy = 250, scale = 340;
-      const toX = x => ox + x * scale, toY = y => oy - y * scale;
+      cx.clearRect(0,0,cv.width,cv.height);
+      const ox=90, oy=260, scale=340, toX=x=>ox+x*scale, toY=y=>oy-y*scale;
+      cx.beginPath(); cx.arc(toX(zx), toY(zy), zr*scale, 0, Math.PI*2);
+      cx.fillStyle = breach ? 'rgba(239,68,68,0.32)' : 'rgba(239,68,68,0.14)'; cx.fill();
+      cx.strokeStyle='#EF4444'; cx.lineWidth=2; cx.stroke();
+      cx.beginPath(); cx.moveTo(toX(p0[0]),toY(p0[1])); cx.lineTo(toX(p1[0]),toY(p1[1])); cx.lineTo(toX(p2[0]),toY(p2[1])); cx.lineTo(toX(p3[0]),toY(p3[1]));
+      cx.strokeStyle = breach ? '#EF4444' : (nearSing ? '#F59E0B' : '#E2E8F0'); cx.lineWidth=7; cx.lineCap='round'; cx.lineJoin='round'; cx.stroke();
+      [p0,p1,p2,p3].forEach((pt,idx)=>{ cx.beginPath(); cx.arc(toX(pt[0]),toY(pt[1]), idx===3?7:5, 0, Math.PI*2); cx.fillStyle=idx===3?(breach?'#EF4444':'#10B981'):'#FFF'; cx.fill(); });
+    }
 
-      // Keepout sphere
-      cx.beginPath();
-      cx.arc(toX(zx), toY(zy), zr * scale, 0, Math.PI * 2);
-      cx.fillStyle = breach ? 'rgba(239,68,68,0.28)' : 'rgba(239,68,68,0.14)';
-      cx.fill();
-      cx.strokeStyle = '#EF4444'; cx.lineWidth = 1.5; cx.stroke();
+    function simDamper(isSing) {
+      const nBar = document.getElementById('naiveSpike'), dBar = document.getElementById('dlsSafe'), note = document.getElementById('damperNote');
+      if (isSing) {
+        nBar.style.width = '100%'; nBar.style.background = 'var(--bad)';
+        dBar.style.width = '22%'; dBar.style.background = 'var(--ok)';
+        note.innerHTML = '<span class="tag-pill tag-bad">NAIVE EXPLOSION STOPPED</span> Straight arm (q=[0,0,0]) causes standard math to spike off the chart — QNXKinematics smoothly caps speed under 22% limit!';
+      } else {
+        nBar.style.width = '18%'; nBar.style.background = 'var(--ok)';
+        dBar.style.width = '18%'; dBar.style.background = 'var(--ok)';
+        note.innerHTML = '<span class="tag-pill tag-ok">HEALTHY ARTICULATION</span> High maneuverability (w=0.1358) — both track identically with precision.';
+      }
+    }
 
-      // Robot links
-      cx.beginPath();
-      cx.moveTo(toX(p0[0]), toY(p0[1]));
-      cx.lineTo(toX(p1[0]), toY(p1[1]));
-      cx.lineTo(toX(p2[0]), toY(p2[1]));
-      cx.lineTo(toX(p3[0]), toY(p3[1]));
-      cx.strokeStyle = breach ? '#EF4444' : (nearSing ? '#F59E0B' : '#E2E8F0');
-      cx.lineWidth = 6; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.stroke();
+    function drawSdfDemo(mode) {
+      const cv = document.getElementById('sdfCanvas'), cx = cv.getContext('2d'), msg = document.getElementById('sdfMsg');
+      cx.clearRect(0,0,cv.width,cv.height);
+      cx.beginPath(); cx.arc(240, 175, 70, 0, Math.PI*2);
+      cx.fillStyle = mode === 'fast' ? 'rgba(239,68,68,0.28)' : 'rgba(239,68,68,0.14)'; cx.fill();
+      cx.strokeStyle = '#EF4444'; cx.lineWidth = 2; cx.stroke();
+      // Tool 3 cm outside circle
+      cx.beginPath(); cx.arc(240, 82, 8, 0, Math.PI*2);
+      cx.fillStyle = mode === 'fast' ? '#EF4444' : '#10B981'; cx.fill();
+      // Velocity vector
+      cx.beginPath(); cx.moveTo(240, 82); cx.lineTo(mode === 'fast' ? 240 : 285, mode === 'fast' ? 142 : 82);
+      cx.strokeStyle = mode === 'fast' ? '#EF4444' : '#10B981'; cx.lineWidth = 3; cx.stroke();
+      if (mode === 'fast') {
+        msg.innerHTML = '<span class="tag-pill tag-bad">PRE-CONTACT E-STOP</span> Tool is still +3.0 cm outside the organ, but fast downward speed (-0.35 m/s) violates the barrier &rarr; ChannelDestroy(chid) triggers BEFORE impact!';
+      } else {
+        msg.innerHTML = '<span class="tag-pill tag-ok">CORRIDOR AUTHORIZED</span> Tool hovering tangent +3.0 cm outside boundary &rarr; CBF positive, smooth surgical motion continues.';
+      }
+    }
 
-      [p0, p1, p2, p3].forEach((pt, idx) => {
-        cx.beginPath(); cx.arc(toX(pt[0]), toY(pt[1]), idx === 3 ? 6 : 5, 0, Math.PI*2);
-        cx.fillStyle = idx === 3 ? (breach ? '#EF4444' : '#10B981') : '#FFFFFF'; cx.fill();
-      });
+    function simWatchdog(ms) {
+      const b = document.getElementById('wdBar'), s = document.getElementById('wdStatus');
+      if (ms > 5.0) {
+        b.style.width = '100%'; b.style.background = 'var(--bad)';
+        s.innerHTML = '<span class="tag-pill tag-bad">WATCHDOG E-STOP</span> Frame arrived at 8.00 ms (&gt; 5.00 ms limit) &rarr; Joint speeds locked to [0, 0, 0] + ChannelDestroy(chid).';
+      } else {
+        b.style.width = '20%'; b.style.background = 'var(--ok)';
+        s.innerHTML = '<span class="tag-pill tag-ok">ARMED</span> Cycle dt = 1.00 ms (&lt;= 5.00 ms deadline). Motors tracking normally.';
+      }
     }
 
     updateArm();
+    drawSdfDemo('hover');
   </script>
 </body>
 </html>
