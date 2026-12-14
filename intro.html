@@ -3,88 +3,192 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QNXKinematics — Titanium Motion Intro</title>
+  <title>QNXKinematics — Pure Titanium 3D Intro</title>
   <style>
-    :root { --bg:#040609; --t1:#ffffff; --t2:#e2e8f0; --t3:#94a3b8; --b:rgba(255,255,255,0.22); }
+    :root { --bg:#040609; --t1:#ffffff; --t2:#e2e8f0; --t3:#94a3b8; --b:rgba(255,255,255,0.16); --b2:rgba(255,255,255,0.34); }
     * { box-sizing:border-box; margin:0; padding:0; }
     body {
-      background: radial-gradient(ellipse 85% 55% at 50% 8%, rgba(255,255,255,0.11), transparent 60%), var(--bg);
+      background: radial-gradient(ellipse 85% 55% at 50% 8%, rgba(255,255,255,0.11), transparent 62%), var(--bg);
       color: var(--t1); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
-      height: 100vh; width: 100vw; overflow: hidden; display:flex; align-items:center; justify-content:center;
+      height: 100vh; width: 100vw; overflow: hidden; display:flex; align-items:center; justify-content:center; position:relative;
     }
-    .grid {
-      position: fixed; inset: 0; pointer-events: none;
-      background-image: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
-                        linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
-      background-size: 52px 52px; mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+    canvas#bgCanvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+    .shockwave {
+      position:fixed; top:50%; left:50%; width:40px; height:40px; border-radius:50%;
+      transform:translate(-50%,-50%) scale(0); border:3px solid #fff;
+      box-shadow:0 0 70px rgba(255,255,255,0.65), inset 0 0 40px rgba(226,232,240,0.45);
+      opacity:0; z-index:4; pointer-events:none;
     }
+    .shockwave.fire { animation:shock 0.85s cubic-bezier(0.16,1,0.3,1) forwards; }
+    @keyframes shock { 0%{transform:translate(-50%,-50%) scale(0.2);opacity:.95;} 100%{transform:translate(-50%,-50%) scale(45);opacity:0;} }
     .telemetry {
-      position: fixed; top: 0; left: 0; right: 0; padding: 14px 32px;
-      display: flex; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 12px;
-      letter-spacing: 0.12em; color: var(--t2); border-bottom: 1px solid rgba(255,255,255,0.1);
+      position:fixed; top:0; left:0; right:0; z-index:5; display:flex; justify-content:space-between; align-items:center;
+      padding:14px 32px; border-bottom:1px solid rgba(255,255,255,0.10); background:rgba(4,6,9,0.78); backdrop-filter:blur(10px);
+      font-family:ui-monospace, monospace; font-size:12px; letter-spacing:0.12em; color:var(--t2);
     }
-    .stage { position: relative; width: 100%; max-width: 1140px; height: 520px; perspective: 1200px; }
+    .pill-top { padding:4px 14px; border-radius:999px; border:1px solid var(--b2); background:rgba(255,255,255,0.07); font-weight:700; }
+    .stage { position:relative; width:100%; max-width:1180px; height:580px; z-index:3; perspective:1200px; }
     .scene {
-      position: absolute; inset: 0; display:flex; flex-direction:column; align-items:center; justify-content:center;
-      text-align:center; padding: 20px 40px; opacity:0; transform: rotateX(5deg) scale(0.94);
-      transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.16,1,0.3,1);
+      position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:24px 44px; opacity:0; transform:rotateX(5deg) scale(0.94) translateY(22px);
+      transition:opacity 0.42s cubic-bezier(0.16,1,0.3,1), transform 0.58s cubic-bezier(0.16,1,0.3,1);
+      pointer-events:none; text-align:center;
     }
-    .scene.active { opacity:1; transform: rotateX(0deg) scale(1); }
-    .scene.exit { opacity:0; transform: rotateX(-4deg) scale(1.04); }
-    .tag { font-size: 12px; font-weight: 800; font-style: italic; letter-spacing: 0.3em; color: var(--t3); text-transform: uppercase; margin-bottom: 14px; }
+    .scene.active { opacity:1; transform:rotateX(0deg) scale(1) translateY(0); pointer-events:auto; }
+    .scene.exit { opacity:0; transform:rotateX(-4deg) scale(1.04) translateY(-18px); }
+    .tag { font-size:13px; font-weight:800; font-style:italic; letter-spacing:0.3em; text-transform:uppercase; color:var(--t3); margin-bottom:14px; }
     h1 {
-      font-size: clamp(44px, 6vw, 72px); font-weight: 900; font-style: italic; letter-spacing: -0.03em; line-height: 1.05;
-      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 60%, #94a3b8 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 24px;
+      font-size:clamp(42px, 5.8vw, 72px); font-weight:900; font-style:italic; letter-spacing:-0.03em; line-height:1.05;
+      background:linear-gradient(180deg, #ffffff 0%, #e2e8f0 58%, #94a3b8 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:26px; min-height:1.08em;
     }
-    .box {
-      width: 100%; max-width: 860px; padding: 26px 32px; border-radius: 18px; border: 1px solid var(--b);
-      background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015));
-      font-family: ui-monospace, monospace; font-size: 16px; font-style: italic; color: var(--t2); line-height: 1.7;
+    .attack-diagram {
+      width:100%; max-width:900px; background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015));
+      border:1px solid var(--b2); border-radius:20px; padding:30px 32px; display:grid; grid-template-columns:1fr 200px 1fr;
+      align-items:center; gap:20px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.16), 0 30px 70px rgba(0,0,0,0.75);
     }
-    .hud { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display:flex; gap:12px; align-items:center; }
-    .track { width: 180px; height: 3px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: hidden; }
-    .fill { height: 100%; width: 0%; background: #fff; transition: width 0.3s ease; }
-    .btn { background: rgba(255,255,255,0.08); border: 1px solid var(--b); color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .node-box { padding:20px; border-radius:14px; border:1px solid var(--b); background:linear-gradient(160deg,#0d121b,#06080d); }
+    .node-title { font-size:12px; font-style:italic; letter-spacing:0.15em; text-transform:uppercase; color:var(--t3); margin-bottom:8px; font-weight:700; }
+    .node-val { font-family:ui-monospace, monospace; font-size:17px; font-weight:800; font-style:italic; color:#fff; }
+    .beam-wrap { position:relative; height:5px; background:rgba(255,255,255,0.12); border-radius:999px; overflow:hidden; }
+    .beam { position:absolute; inset:0; width:48%; background:linear-gradient(90deg, transparent, #fff, transparent); animation:shoot 0.85s linear infinite; }
+    @keyframes shoot { 0%{transform:translateX(-100%);} 100%{transform:translateX(260%);} }
+    .bars { width:100%; max-width:860px; display:flex; flex-direction:column; gap:14px; text-align:left; }
+    .bar-row { background:linear-gradient(160deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015)); border:1px solid var(--b); border-radius:14px; padding:16px 22px; }
+    .bar-row.safe { border-color:var(--b2); background:linear-gradient(160deg,rgba(255,255,255,0.10),rgba(255,255,255,0.03)); }
+    .bar-head { display:flex; justify-content:space-between; font-family:ui-monospace, monospace; font-size:15px; font-weight:700; font-style:italic; color:var(--t2); margin-bottom:10px; }
+    .track { height:11px; border-radius:999px; background:rgba(255,255,255,0.07); overflow:hidden; }
+    .fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#475569,#cbd5e1); transition:width 0.85s cubic-bezier(0.16,1,0.3,1); }
+    .bar-row.safe .fill { background:linear-gradient(90deg,#94a3b8,#ffffff); box-shadow:0 0 18px rgba(255,255,255,0.45); }
+    .scene.active .fill.w95 { width:95%; }
+    .scene.active .fill.w60 { width:60%; }
+    .scene.active .fill.w28 { width:28%; }
+    .split { width:100%; max-width:1020px; display:grid; grid-template-columns:1.08fr 1fr; gap:20px; text-align:left; }
+    .code-card, .flow-card { background:linear-gradient(160deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015)); border:1px solid var(--b2); border-radius:16px; padding:24px; }
+    pre { font-family:ui-monospace, monospace; font-size:13.5px; line-height:1.65; color:var(--t2); white-space:pre-wrap; }
+    .hl { color:#fff; font-weight:800; }
+    .flow-step { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-radius:10px; border:1px solid var(--b); background:rgba(255,255,255,0.04); margin-bottom:10px; font-family:ui-monospace, monospace; font-size:14px; font-style:italic; opacity:0; transform:translateX(-14px); }
+    .flow-step span:last-child { color:#fff; font-weight:800; }
+    .scene.active .flow-step:nth-child(2){animation:slideIn 0.32s 0.12s forwards;}
+    .scene.active .flow-step:nth-child(3){animation:slideIn 0.32s 0.36s forwards;}
+    .scene.active .flow-step:nth-child(4){animation:slideIn 0.32s 0.60s forwards;}
+    .scene.active .flow-step:nth-child(5){animation:slideIn 0.32s 0.84s forwards;}
+    @keyframes slideIn { to{opacity:1; transform:translateX(0);} }
+    .prog-pill { margin-top:12px; padding:14px 26px; border-radius:999px; border:1px solid var(--b2); background:rgba(255,255,255,0.06); font-family:ui-monospace, monospace; font-size:15px; font-style:italic; font-weight:700; color:#fff; }
+    .hud { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:12px; z-index:5; }
+    .hud-track { width:200px; height:3px; background:rgba(255,255,255,0.15); border-radius:999px; overflow:hidden; }
+    .hud-fill { height:100%; width:0%; background:linear-gradient(90deg,#94a3b8,#ffffff); transition:width 0.25s ease; }
+    .btn { background:rgba(255,255,255,0.06); border:1px solid var(--b2); color:#fff; font-size:12px; font-weight:600; padding:6px 14px; border-radius:999px; cursor:pointer; }
   </style>
 </head>
 <body>
-  <div class="grid"></div>
+  <canvas id="bgCanvas"></canvas>
+  <div class="shockwave" id="shockwave"></div>
   <div class="telemetry">
-    <div>TARGET: QNX 8.0 ROBOTICS &amp; MEDICAL</div>
-    <div>DAMPED LEAST-SQUARES IK · SDF VIRTUAL FIXTURE</div>
-    <div>CLOCKCYCLES() 1 kHz WATCHDOG</div>
+    <div>TARGET: QNX 8.0 ROBOTICS &amp; MEDICAL // SEED: <span id="entropy">0x4F2A91B0</span></div>
+    <div class="pill-top" id="statusPill">1 kHz SURGICAL SERVO GUARD</div>
+    <div>DAMPED IK · SDF VIRTUAL FIXTURE</div>
   </div>
   <div class="stage">
     <div class="scene active">
       <div class="tag">01 / Surgical &amp; Cobot Hazard</div>
-      <h1>Singularities &amp; Organ Breaches.</h1>
-      <div class="box">Near workspace edges, standard inverse kinematics divides by zero — whipping robotic joints violently into human tissue.</div>
+      <h1 data-text="Singularities Whip Arms Into Tissue.">Singularities Whip Arms Into Tissue.</h1>
+      <div class="attack-diagram">
+        <div class="node-box"><div class="node-title">Workspace Edge q = [0,0,0]</div><div class="node-val">det(J*J^T) -&gt; 0 · Speed Spike</div></div>
+        <div class="beam-wrap"><div class="beam"></div></div>
+        <div class="node-box"><div class="node-title">Vital Exclusion Zone</div><div class="node-val">Late Contact Checks Fail</div></div>
+      </div>
     </div>
     <div class="scene">
       <div class="tag">02 / Deterministic C++17 Barrier</div>
-      <h1>Damped IK &amp; SDF Virtual Fixtures.</h1>
-      <div class="box">q_dot = J^T (J*J^T + lambda^2 I)^(-1) * v &nbsp;|&nbsp; Yoshikawa w = sqrt(det(JJ^T)) &nbsp;|&nbsp; d_dot + alpha*d &gt;= 0</div>
+      <h1 data-text="Levenberg-Marquardt + SDF Control Barrier.">Levenberg-Marquardt + SDF Control Barrier.</h1>
+      <div class="bars">
+        <div class="bar-row">
+          <div class="bar-head"><span>Naive Pseudoinverse Near Singularity</span><span>EXPLODES (kappa -&gt; INF)</span></div>
+          <div class="track"><div class="fill w95"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Fast Approach Toward Organ (vy = -0.35 m/s)</span><span>PRE-CONTACT CBF BLOCK</span></div>
+          <div class="track"><div class="fill w60"></div></div>
+        </div>
+        <div class="bar-row safe">
+          <div class="bar-head"><span>QNXKinematics DLS Damper + ChannelDestroy E-Stop</span><span>BOUNDED VELOCITY · SAFE HOLD</span></div>
+          <div class="track"><div class="fill w28"></div></div>
+        </div>
+      </div>
     </div>
     <div class="scene">
-      <div class="tag">03 / Fail-Closed QNX 8.0 Servo Kernel</div>
-      <h1>QNXKinematics</h1>
-      <div class="box">Live 3-DOF Simulator · Zero-Heap C++17 · ChannelDestroy E-Stop &amp; 5 ms Watchdog</div>
+      <div class="tag">03 / Fail-Closed QNX 8.0 Kernel</div>
+      <h1 data-text="Stop Before Tissue Contact.">Stop Before Tissue Contact.</h1>
+      <div class="split">
+        <div class="code-card">
+          <div class="node-title" style="margin-bottom:10px;">src/qnx_kinematics.cpp</div>
+          <pre><span class="hl">q_dot</span> = J^T * inv(J*J^T + lam^2 * I) * v_des;
+<span class="hl">cbf</span>   = d_dot + alpha * signed_distance(p);
+<span class="hl">if</span> (cbf &lt; 0 || dt_ns &gt; 5000000ULL) {
+    ChannelDestroy(chid); q_dot = {0, 0, 0};
+}</pre>
+        </div>
+        <div class="flow-card">
+          <div class="node-title" style="margin-bottom:10px;">1 kHz Safety Loop</div>
+          <div class="flow-step"><span>1. ClockCycles() Watchdog</span><span>&lt;= 5.0 ms</span></div>
+          <div class="flow-step"><span>2. Yoshikawa w &amp; DLS</span><span>NO SPIKE</span></div>
+          <div class="flow-step"><span>3. SDF Barrier Guard</span><span>PRE-CONTACT</span></div>
+          <div class="flow-step"><span>4. C++17 Test Suite</span><span>8 / 8 PASS</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="scene">
+      <div class="tag">Robotics &amp; Medical · QNX 8.0</div>
+      <h1 data-text="QNXKinematics">QNXKinematics</h1>
+      <div class="prog-pill">github.com/amazing200guy1-a11y/qnxkinematics · 8/8 CI Verified</div>
     </div>
   </div>
   <div class="hud">
-    <div class="track"><div class="fill" id="bar"></div></div>
-    <button class="btn" onclick="start()">Replay</button>
+    <div class="hud-track"><div class="hud-fill" id="bar"></div></div>
+    <button class="btn" onclick="startShow(true)">Replay (Audio)</button>
   </div>
   <script>
-    const s = [...document.querySelectorAll('.scene')], b = document.getElementById('bar');
-    let i = 0, t = null;
-    function show(k) {
-      s.forEach((el, idx) => { el.classList.remove('active','exit'); if (idx===k) el.classList.add('active'); else if (idx<k) el.classList.add('exit'); });
-      b.style.width = `${((k+1)/s.length)*100}%`;
+    const canvas = document.getElementById('bgCanvas'), ctx = canvas.getContext('2d');
+    let W, H, pts = []; const labels = ['w = sqrt(det)', 'd_dot + a*d >= 0', 'SCHED_FIFO', 'mlockall()'];
+    function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; } addEventListener('resize', resize); resize();
+    for(let i=0;i<34;i++) pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:-.2-Math.random()*.35,l:labels[i%labels.length],t:i%3===0});
+    (function draw(){
+      ctx.clearRect(0,0,W,H); ctx.font='11px ui-monospace, monospace';
+      for(let i=0;i<pts.length;i++){
+        const p=pts[i]; p.x+=p.vx; p.y+=p.vy; if(p.y<-20){p.y=H+20;p.x=Math.random()*W;} if(p.x<0||p.x>W)p.vx*=-1;
+        ctx.fillStyle='rgba(226,232,240,0.16)'; if(p.t) ctx.fillText(p.l,p.x,p.y); else {ctx.beginPath();ctx.arc(p.x,p.y,1.5,0,6.28);ctx.fill();}
+        for(let j=i+1;j<pts.length;j++){ const q=pts[j], d=Math.hypot(p.x-q.x,p.y-q.y); if(d<135){ctx.strokeStyle=`rgba(255,255,255,${0.08*(1-d/135)})`;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();} }
+      }
+      requestAnimationFrame(draw);
+    })();
+    setInterval(()=>{ document.getElementById('entropy').textContent='0x'+Math.floor(Math.random()*0xffffffff).toString(16).toUpperCase().padStart(8,'0'); }, 90);
+    const glyphs='Ξ019F#ΔΣΩABCDEF';
+    function scramble(el){
+      const target=el.dataset.text||el.textContent, s=performance.now();
+      (function f(n){ const p=Math.min(1,(n-s)/300), k=Math.floor(p*target.length); let out='';
+        for(let i=0;i<target.length;i++) out+=(i<k||target[i]===' ')?target[i]:glyphs[Math.floor(Math.random()*glyphs.length)];
+        el.textContent=out; if(p<1)requestAnimationFrame(f); else el.textContent=target;
+      })(s);
     }
-    function start() { clearInterval(t); i=0; show(0); t = setInterval(() => { i++; if (i>=s.length){clearInterval(t);return;} show(i); }, 3200); }
-    start();
+    let audioCtx=null;
+    function sfx(t){ if(!audioCtx)return; try{ const n=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination);
+      if(t==='tick'){o.type='sine';o.frequency.setValueAtTime(640,n);o.frequency.exponentialRampToValueAtTime(210,n+.08);g.gain.setValueAtTime(.08,n);g.gain.exponentialRampToValueAtTime(.001,n+.09);o.start(n);o.stop(n+.09);}
+      else if(t==='shield'){o.type='triangle';o.frequency.setValueAtTime(160,n);o.frequency.exponentialRampToValueAtTime(520,n+.25);g.gain.setValueAtTime(.14,n);g.gain.exponentialRampToValueAtTime(.001,n+.35);o.start(n);o.stop(n+.35);}
+      else{o.type='sine';o.frequency.setValueAtTime(110,n);o.frequency.exponentialRampToValueAtTime(42,n+.55);g.gain.setValueAtTime(.22,n);g.gain.exponentialRampToValueAtTime(.001,n+.6);o.start(n);o.stop(n+.6);}
+    }catch(e){} }
+    const scenes=[...document.querySelectorAll('.scene')], bar=document.getElementById('bar'), shock=document.getElementById('shockwave'), pill=document.getElementById('statusPill');
+    let timer=null, idx=0;
+    function show(i){
+      scenes.forEach((s,k)=>{s.classList.remove('active','exit'); if(k===i)s.classList.add('active'); else if(k<i)s.classList.add('exit');});
+      bar.style.width=`${((i+1)/scenes.length)*100}%`;
+      if(i<2){pill.textContent='1 kHz SURGICAL SERVO GUARD'; sfx('tick');}
+      else{ if(i===2){shock.classList.remove('fire');void shock.offsetWidth;shock.classList.add('fire');sfx('shield');}else sfx('drop'); pill.textContent='SINGULARITY & SDF SAFE LOCK';}
+      const h=scenes[i].querySelector('h1'); if(h)scramble(h);
+    }
+    function startShow(a=false){ if(a&&!audioCtx)audioCtx=new (AudioContext||webkitAudioContext)(); clearInterval(timer); idx=0; show(0); timer=setInterval(()=>{idx++; if(idx>=scenes.length){clearInterval(timer);return;} show(idx);}, 3200); }
+    addEventListener('click',()=>{if(!audioCtx)audioCtx=new (AudioContext||webkitAudioContext)();},{once:true});
+    startShow(false);
   </script>
 </body>
 </html>
