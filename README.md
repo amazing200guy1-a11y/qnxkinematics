@@ -10,6 +10,7 @@
 
 Engineered for the **BlackBerry QNX Global Hackathon 2026** (*Robotics & Medical* + *Best Codelab/Tutorial* + *Best Use of QNX-specific Technologies*).
 
+- **Video Demo (YouTube):** https://youtu.be/o-sQAijiIyw?si=NvgP0b72eQtBt_H6
 - **Live 4-Screen 3-DOF Arm Studio:** https://amazing200guy1-a11y.github.io/qnxkinematics/
 - **Step-by-Step Codelab:** [CODELAB.md](CODELAB.md)
 - **Titanium 3D Motion Intro:** [intro.html](https://amazing200guy1-a11y.github.io/qnxkinematics/intro.html)
